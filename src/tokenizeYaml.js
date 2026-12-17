@@ -78,15 +78,13 @@ const RE_WHITESPACE = /^ +/
 const RE_CURLY_OPEN = /^\{/
 const RE_CURLY_CLOSE = /^\}/
 const RE_PROPERTY_NAME = /^[\p{L}\p{P}\p{S}.\d]+(?=\s*:(\s+|$))/u
-const RE_PROPERTY_NAME_2 =
-  /^[\:@\/\\a-zA-Z\-\_\d\.\s]*[@\/\\a-zA-Z\-\_\d\.](?=\s*:(\s+|$))/
+const RE_PROPERTY_NAME_2 = /^[\:@\/\\a-zA-Z\-\_\d\.\s]*[@\/\\a-zA-Z\-\_\d\.](?=\s*:(\s+|$))/
 const RE_PROPERTY_VALUE_1 = /^[^&].*(?=\s+#)/s
 const RE_SEMICOLON = /^;/
 const RE_COMMA = /^,/
 const RE_ANYTHING = /^.+/s
 const RE_ANYTHING_BUT_COMMENT = /^[^#]+/
-const RE_NUMERIC =
-  /^\-?(([0-9]+\.?[0-9]*)|(\.[0-9]+))(?=\s*$|\s+#|\s*[\[\]\{\}])/
+const RE_NUMERIC = /^\-?(([0-9]+\.?[0-9]*)|(\.[0-9]+))(?=\s*$|\s+#|\s*[\[\]\{\}])/
 const RE_ANYTHING_UNTIL_CLOSE_BRACE = /^[^\}]+/
 const RE_BLOCK_COMMENT_START = /^\/\*/
 const RE_BLOCK_COMMENT_END = /^\*\//
@@ -117,8 +115,7 @@ const RE_ALIAS = /^\*.+/
 const RE_ANCHOR = /^\&.+/
 const RE_MERGE_KEY = /^<<\:(?=\s)/
 const RE_SHELL = /^(\s*)(?:-\s+)?shell\s*:\s*([a-zA-Z0-9_-]+)(?:\s+#.*)?$/
-const RE_RUN_BLOCK =
-  /^(\s*)(?:-\s+)?run\s*:\s*\|(?:[-+][1-9]?|[1-9][-+]?)?(?:\s+#.*)?$/
+const RE_RUN_BLOCK = /^(\s*)(?:-\s+)?run\s*:\s*\|(?:[-+][1-9]?|[1-9][-+]?)?(?:\s+#.*)?$/
 const RE_RUN_INLINE = /^(\s*)(?:-\s+)?run\s*:[ \t]*(.+)$/
 
 export const initialLineState = {
@@ -172,8 +169,7 @@ export const tokenizeLine = (line, lineState) => {
   const inlineRunMatch = line.match(RE_RUN_INLINE)
   let inlineRunStart = 0
   let inlineRunEnd = line.length
-  const getKeyIndent = (match) =>
-    match[1].length + (match[0].trimStart().startsWith('- ') ? 2 : 0)
+  const getKeyIndent = (match) => match[1].length + (match[0].trimStart().startsWith('- ') ? 2 : 0)
   if (line.trimStart().startsWith('- ') && !shellMatch) {
     bashShellIndent = -1
     shellLanguage = ''
@@ -205,14 +201,8 @@ export const tokenizeLine = (line, lineState) => {
     embeddedLanguage = 'shellscript'
     embeddedInline = true
     embeddedIndent = -1
-  } else if (
-    lineState.embeddedLanguage === 'shellscript' &&
-    !lineState.embeddedInline
-  ) {
-    if (
-      line.length === 0 ||
-      indentation >= (embeddedIndent < 0 ? keyOffset + 1 : embeddedIndent)
-    ) {
+  } else if (lineState.embeddedLanguage === 'shellscript' && !lineState.embeddedInline) {
+    if (line.length === 0 || indentation >= (embeddedIndent < 0 ? keyOffset + 1 : embeddedIndent)) {
       embeddedLanguage = 'shellscript'
       if (line.length > 0 && embeddedIndent < 0) {
         embeddedIndent = indentation
@@ -281,10 +271,7 @@ export const tokenizeLine = (line, lineState) => {
         } else if ((next = part.match(RE_FLOW_CLOSE))) {
           token = TokenType.Punctuation
           state = stack.pop() || State.TopLevelContent
-        } else if (
-          (next = part.match(RE_COMMA)) ||
-          (next = part.match(RE_COLON))
-        ) {
+        } else if ((next = part.match(RE_COMMA)) || (next = part.match(RE_COLON))) {
           token = TokenType.Punctuation
         } else if ((next = part.match(RE_LINE_COMMENT_START))) {
           token = TokenType.Comment
@@ -580,11 +567,7 @@ export const tokenizeLine = (line, lineState) => {
           ? line.length
           : indentation
       : 0,
-    embeddedLanguageEnd: embeddedLanguage
-      ? inlineRunMatch && !runMatch
-        ? inlineRunEnd
-        : line.length
-      : 0,
+    embeddedLanguageEnd: embeddedLanguage ? (inlineRunMatch && !runMatch ? inlineRunEnd : line.length) : 0,
     embeddedIndent,
   }
 }
